@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | JuaRawr Store</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#a6e3ff;--card:#fff;--ink:#12354d;--soft:#46677f;--pink:#c91f68;--on:#fff;--sun:#ffc2da;--line:#6fd0ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;line-height:1.4}
+main{max-width:640px;margin:auto;padding:24px 16px 40px}
+h1{font-size:clamp(2.6rem,13vw,4.6rem);line-height:.92;font-weight:800;letter-spacing:-.02em}
+.tag{display:inline-block;background:var(--sun);color:#12354d;font-weight:800;padding:6px 12px;margin:16px 0;transform:rotate(-2deg)}
+.kontak{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+a{color:inherit}
+.kontak a{border:2px solid var(--ink);border-radius:8px;padding:9px 14px;text-decoration:none;font-weight:800}
+input{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.tabs{display:flex;gap:8px;margin:10px 0}
+button{font:inherit;font-weight:800;flex:1;padding:9px;border:0;border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--pink);color:var(--on)}
+h1{color:var(--pink)}
+section.g{border:2px solid var(--line)}
+h2{font-size:1.7rem;font-weight:800;margin:26px 0 8px}
+h3{font-size:1.05rem;color:var(--pink);font-weight:800;margin-bottom:4px}
+section.g{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
+.r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+.r span{flex:1;min-width:0}
+.r b{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.r a{background:var(--pink);color:var(--on);text-decoration:none;font-weight:800;border-radius:7px;padding:7px 12px}
+footer{margin-top:24px;color:var(--soft);text-align:center}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+dialog{margin:auto;width:min(92vw,420px);border:3px solid var(--pink);border-radius:14px;padding:18px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(18,53,77,.6)}
+dialog p{margin:8px 0}
+#go{display:block;text-align:center;background:var(--pink);color:var(--on);border-radius:8px;padding:11px;margin:14px 0 8px;text-decoration:none;font-weight:800}
+#batal{width:100%;border:2px solid var(--line)}
+.note{white-space:pre-line}
+#adm{width:min(96vw,520px);max-height:90vh}
+#adm input,#adm textarea{width:100%;font:inherit;padding:9px;margin:4px 0 8px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#adm button,#open{background:var(--bg);margin:4px 0;width:100%}
+#adm .r button{flex:none;width:auto;padding:7px 10px}
+#adm .r input{width:72px;margin:0}
+#adm .save{background:var(--pink);color:var(--on)}
+#msg{font-weight:800;color:var(--pink);position:sticky;top:0;background:var(--card)}
+summary{font-weight:800;padding:8px 0;cursor:pointer}
+#adm{width:auto;max-height:none}
+</style>
+</head>
+<body>
+<main id="adm">
+<h3>Admin toko</h3>
+<form id="login"><label>Password<input type="password" name="pw" required></label><button class="save">Masuk</button></form>
+<p id="msg" role="status"></p>
+<div id="panel" hidden>
+<details open><summary>Tambah atau edit produk</summary>
+<form id="fp"><label>Kategori<input name="kat" list="lk" required></label><label>Aplikasi<input name="app" list="la" required></label>
+<label>Nama paket<input name="nama" required></label><label>Harga<input name="harga" required></label>
+<button class="save">Simpan produk</button><button type="reset">Kosongkan</button></form><datalist id="lk"></datalist><datalist id="la"></datalist></details>
+<details><summary>Daftar produk dan harga</summary><input id="qa" type="search" placeholder="Cari produk" aria-label="Cari produk"><div id="al"></div></details>
+<details><summary>Pengaturan toko</summary><form id="fs">
+<label>Nama toko<input name="nama" required></label><label>Slogan<input name="tagline"></label>
+<label>Nomor WhatsApp<input name="wa" required></label><label>Username Telegram<input name="tg" required></label>
+<label>Keterangan<textarea name="ket" rows="4"></textarea></label><label>Catatan bawah<textarea name="lain" rows="2"></textarea></label>
+<label>Syarat dan ketentuan<textarea name="snk" rows="7"></textarea></label><button class="save">Simpan pengaturan</button></form></details>
+<button type="button" id="keluar">Keluar</button>
+</div>
+</main>
+<script src="/default.js"></script>
+<script>
+
+let pw="",busy=false,edit=-1;
+const cats=()=>[...new Set(st.produk.map(p=>p.kat))];
+function drawAdmin(){
+const q=$("qa").value.toLowerCase();
+$("lk").innerHTML=cats().map(x=>`<option value="${esc(x)}">`).join("");
+$("la").innerHTML=[...new Set(st.produk.map(p=>p.app))].map(x=>`<option value="${esc(x)}">`).join("");
+$("al").innerHTML=st.produk.map((p,i)=>(p.app+" "+p.nama).toLowerCase().includes(q)?`<div class="r"><span>${esc(p.app+" "+p.nama)}</span><input value="${esc(p.harga)}" data-h="${i}" aria-label="Harga ${esc(p.app+" "+p.nama)}"><button type="button" data-e="${i}">Edit</button><button type="button" data-d="${i}">Hapus</button></div>`:"").join("")}
+function fill(){const f=$("fs");for(const n in st.set)if(f.elements[n])f.elements[n].value=st.set[n];drawAdmin()}
+async function api(body){return fetch("/api/store",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+encodeURIComponent(pw)},body:JSON.stringify(body),cache:"no-store"})}
+async function save(change){
+if(busy){$("msg").textContent="Masih menyimpan, coba lagi.";return false}
+const next=JSON.parse(JSON.stringify(st));change(next);busy=true;$("msg").textContent="Menyimpan...";
+try{const r=await api({data:next});if(!r.ok)throw 0;st=next;$("msg").textContent="Tersimpan";drawAdmin();return true}
+catch(e){$("msg").textContent="Gagal menyimpan. Cek koneksi dan password.";return false}
+finally{busy=false}}
+$("login").onsubmit=async e=>{e.preventDefault();pw=e.target.pw.value;$("msg").textContent="Memeriksa...";
+try{const r=await api({});
+if(r.status===401){$("msg").textContent="Password salah.";return}
+if(!r.ok)throw 0;const j=await r.json();if(j.data)st=j.data;
+e.target.reset();e.target.hidden=true;$("panel").hidden=false;$("msg").textContent="";fill()}
+catch(x){$("msg").textContent="Server belum siap. Cek binding DB dan ADMIN_PASSWORD."}};
+$("keluar").onclick=()=>location.reload();
+$("qa").oninput=drawAdmin;
+$("fp").onreset=()=>{edit=-1};
+$("fp").onsubmit=async e=>{e.preventDefault();const p=Object.fromEntries(new FormData(e.target));
+if(await save(n=>{edit<0?n.produk.push(p):n.produk[edit]=p}))e.target.reset()};
+$("fs").onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));save(n=>n.set=v)};
+$("al").onchange=e=>{const i=e.target.dataset.h;if(i!==undefined)save(n=>n.produk[i].harga=e.target.value.trim())};
+$("al").onclick=e=>{const d=e.target.dataset;
+if(d.e!==undefined){const f=$("fp"),p=st.produk[d.e];for(const n of ["kat","app","nama","harga"])f.elements[n].value=p[n];edit=+d.e;f.closest("details").open=true;f.scrollIntoView()}
+if(d.d!==undefined){if(!d.yes){e.target.dataset.yes=1;e.target.textContent="Yakin?";return}
+save(n=>n.produk.splice(+d.d,1)).then(ok=>{if(ok){edit=-1;$("fp").reset()}})}};
+</script>
+</body>
+</html>

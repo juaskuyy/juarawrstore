@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JuaRawr Store | Pricelist</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#a6e3ff;--card:#fff;--ink:#12354d;--soft:#46677f;--pink:#c91f68;--on:#fff;--sun:#ffc2da;--line:#6fd0ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;line-height:1.4}
+main{max-width:640px;margin:auto;padding:24px 16px 40px}
+h1{font-size:clamp(2.6rem,13vw,4.6rem);line-height:.92;font-weight:800;letter-spacing:-.02em}
+.tag{display:inline-block;background:var(--sun);color:#12354d;font-weight:800;padding:6px 12px;margin:16px 0;transform:rotate(-2deg)}
+.kontak{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+a{color:inherit}
+.kontak a{border:2px solid var(--ink);border-radius:8px;padding:9px 14px;text-decoration:none;font-weight:800}
+input{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.tabs{display:flex;gap:8px;margin:10px 0}
+button{font:inherit;font-weight:800;flex:1;padding:9px;border:0;border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--pink);color:var(--on)}
+h1{color:var(--pink)}
+section.g{border:2px solid var(--line)}
+h2{font-size:1.7rem;font-weight:800;margin:26px 0 8px}
+h3{font-size:1.05rem;color:var(--pink);font-weight:800;margin-bottom:4px}
+section.g{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
+.r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+.r span{flex:1;min-width:0}
+.r b{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.r a{background:var(--pink);color:var(--on);text-decoration:none;font-weight:800;border-radius:7px;padding:7px 12px}
+footer{margin-top:24px;color:var(--soft);text-align:center}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+dialog{margin:auto;width:min(92vw,420px);border:3px solid var(--pink);border-radius:14px;padding:18px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(18,53,77,.6)}
+dialog p{margin:8px 0}
+#go{display:block;text-align:center;background:var(--pink);color:var(--on);border-radius:8px;padding:11px;margin:14px 0 8px;text-decoration:none;font-weight:800}
+#batal{width:100%;border:2px solid var(--line)}
+.note{white-space:pre-line}
+#adm{width:min(96vw,520px);max-height:90vh}
+#adm input,#adm textarea{width:100%;font:inherit;padding:9px;margin:4px 0 8px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#adm button,#open{background:var(--bg);margin:4px 0;width:100%}
+#adm .r button{flex:none;width:auto;padding:7px 10px}
+#adm .r input{width:72px;margin:0}
+#adm .save{background:var(--pink);color:var(--on)}
+#msg{font-weight:800;color:var(--pink);position:sticky;top:0;background:var(--card)}
+summary{font-weight:800;padding:8px 0;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1 id="nama"></h1>
+<p class="tag" id="tagline"></p>
+<div class="kontak"><a id="wa" target="_blank" rel="noopener"></a><a id="tg" target="_blank" rel="noopener"></a></div>
+<input id="q" type="search" placeholder="Cari aplikasi, misalnya netflix" aria-label="Cari aplikasi">
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<section class="g"><h3>Keterangan</h3><p class="note" id="ket"></p></section>
+<p class="note" id="lain"></p>
+<footer>Tekan Order, baca S&amp;K, lalu lanjut chat admin.</footer>
+</main>
+<dialog id="snk" aria-labelledby="jd"><h3 id="jd">Syarat dan ketentuan</h3><p class="note" id="snktext"></p>
+<a id="go" target="_blank" rel="noopener">Saya setuju, lanjut chat</a><button type="button" id="batal">Batal</button></dialog>
+<script src="/default.js"></script>
+<script>
+let k="";
+const waUrl=()=>"https://wa.me/"+st.set.wa.replace(/\D/g,"").replace(/^0/,"62");
+const tgUrl=()=>"https://t.me/"+encodeURIComponent(st.set.tg.replace(/^@/,""));
+const cats=()=>[...new Set(st.produk.map(p=>p.kat))];
+function draw(){
+const c=st.set;
+for(const [id,v] of [["nama",c.nama],["tagline",c.tagline],["ket",c.ket],["lain",c.lain],["snktext",c.snk],["wa","WhatsApp "+c.wa],["tg","Telegram @"+c.tg.replace(/^@/,"")]])$(id).textContent=v;
+$("wa").href=waUrl();$("tg").href=tgUrl();
+$("tabs").innerHTML=["",...cats()].map(x=>`<button type="button" data-k="${esc(x)}" aria-pressed="${x===k}">${esc(x||"Semua")}</button>`).join("");
+const q=$("q").value.toLowerCase().trim();let out="";
+for(const cat of cats()){if(k&&k!==cat)continue;
+const g={};for(const p of st.produk)if(p.kat===cat&&(p.app+" "+p.nama).toLowerCase().includes(q))(g[p.app]??=[]).push(p);
+const h=Object.entries(g).map(([app,l])=>`<section class="g"><h3>${esc(app)}</h3>${l.map(p=>{
+const u=waUrl()+"?text="+encodeURIComponent(`Halo ${c.nama}, saya mau order ${app} ${p.nama} (${p.harga})`);
+return `<div class="r"><span>${esc(p.nama)}</span><b>${esc(p.harga)}</b><a href="${esc(u)}" target="_blank" rel="noopener">Order</a></div>`}).join("")}</section>`).join("");
+if(h)out+=`<h2>${esc(cat)}</h2>${h}`}
+$("list").innerHTML=out||"<p>Produk belum ada di daftar. Tanyakan ke admin lewat WhatsApp.</p>"}
+$("q").oninput=draw;
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){k=b.dataset.k;draw()}};
+const go=$("go"),dlg=$("snk");
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="https://wa.me"],a[href^="https://t.me"]');
+if(!a||a===go)return;e.preventDefault();const u=new URL(a.href);
+const t=u.searchParams.get("text")||`Halo ${st.set.nama}, saya mau order`;
+u.search="?text="+encodeURIComponent(t+". Saya setuju S&K, mohon kirim S&K aplikasinya.");go.href=u.href;dlg.showModal()});
+go.onclick=()=>setTimeout(()=>dlg.close(),0);$("batal").onclick=()=>dlg.close();
+draw();
+fetch("/api/store",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.data){st=j.data;draw()}}).catch(()=>{});
+</script>
+</body>
+</html>
