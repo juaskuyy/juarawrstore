@@ -1,6 +1,6 @@
 {
   // Samakan "name" dengan nama Worker kamu di Cloudflare
-  "name": "juarawr-store",
+  "name": "juarawrstore",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS" },
